@@ -38,7 +38,7 @@ catálogo, perfis, acessos             (commit automático)                  mat
    que não comecem com `hub-v`: isso quebraria os outros apps de todo mundo.
 5. **A credencial fica no IndexedDB `co-hub-acesso`** (CryptoKey não extraível). Os apps do mesmo endereço vão usar esse
    banco no login único: não mude o nome nem o formato (`{id, matricula, chave, salt, desde}`) sem mudar os apps juntos.
-6. **Sair do HUB é sair de todos os apps neste aparelho**: apaga a credencial e cancela as inscrições de aviso (push) de
+6. **Sair do HUB é sair de todos os apps neste aparelho**: apaga a credencial, a foto e o nome do avatar (`co-perfil`) e cancela as inscrições de aviso (push) de
    todos os service workers deste endereço. Cada app apaga os próprios dados quando abre sem acesso.
 7. **Não carregar nada de fora**: sem CDNs, fontes externas, analytics. Os atalhos só aceitam endereços `https://`.
 
@@ -65,6 +65,7 @@ Abra <http://localhost:8000> e entre com `A0001` / `lago-vento-pedra` (dados de 
 | `index.html` | estrutura e estilos (paleta da empresa, modo escuro; layout **A2 moderno** desde a 1.3: celular em coluna, a partir de 900 px barra no topo + tabela) |
 | `app.js` | entrada, abas por grupo, busca, fixados, conferência a cada 5 min, sair, instalação |
 | `tema.js` | tema claro/escuro/automático (`co-tema`), carregado no `<head>`; roda também no Node (`tests/tema.test.js`) |
+| `perfil.js` | foto e nome do avatar (`co-perfil`, só neste aparelho, por matrícula); roda também no Node (`tests/perfil.test.js`) |
 | `cripto.js` | abrir o `hub.json`, credencial no aparelho (roda também no Node, para os testes) |
 | `sw.js` | cache offline **só** dos arquivos do HUB |
 | `manifest.webmanifest`, `icons/` | instalação no celular (escopo `/`) |
@@ -76,6 +77,9 @@ Abra <http://localhost:8000> e entre com `A0001` / `lago-vento-pedra` (dados de 
 - Abas por grupo (Todos · Relatórios · Monitoramento · Outros) com a contagem; sem nenhum `grupo` no pacote, sem abas.
 - **Fixados** (estrela) são só uma preferência do aparelho: ficam no `localStorage` `hub.fix` como **códigos curtos** (por matrícula + app),
   nunca como lista legível de apps (regra do repositório: nada da lista de apps em texto aberto). Sair do HUB apaga.
+- **Foto do avatar (1.5):** no menu do avatar a pessoa escolhe uma foto do aparelho; o HUB a reduz a JPEG quadrado 256 px em **base64** e guarda em `localStorage`
+  `co-perfil` = `{mat, nome, foto}`, **só neste aparelho** (nada vai para o servidor nem para o GitHub). Os apps do mesmo endereço leem o registro **só se `mat` for a da
+  credencial** e mostram foto e nome nas imagens que a pessoa compartilhar. Outra pessoa que entre no mesmo aparelho recomeça sem a foto. Sair do HUB apaga.
 - **Tema (1.4):** a pessoa escolhe **Automático · Claro · Escuro** no menu do avatar. Preferência do **aparelho** (não da pessoa): `localStorage` `co-tema`
   (`auto` = sem a chave = segue o aparelho, como antes). `tema.js` roda no `<head>` e põe `data-tema` (`claro`/`escuro`) no `<html>`; o CSS só olha
   `:root[data-tema=escuro]` (nada de `prefers-color-scheme` solto). Os apps do mesmo endereço leem a mesma chave. Sair do HUB **não** apaga o tema. Busca ignora acento; `Ctrl+K` foca a busca no computador.
