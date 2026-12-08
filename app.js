@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.3.0';
+  const VERSION = '1.4.0';
   const K_PKG = 'hub.pkg';
   const CONFERIR_MS = 5 * 60 * 1000;
   const $ = id => document.getElementById(id);
@@ -273,6 +273,11 @@
     $('btSair').addEventListener('click', sair);
     $('btAtualizar').addEventListener('click', () => { fecharConta(); conferir(); });
     $('btConta').addEventListener('click', alternarConta);
+    // tema claro/escuro/automático: preferência do aparelho (tema.js), vale também para os apps do mesmo endereço
+    const marcarTema = () => document.querySelectorAll('.tema-opcoes [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === window.CoTema.pref())));
+    document.querySelectorAll('.tema-opcoes [data-tema]').forEach(b => b.addEventListener('click', () => { window.CoTema.definir(b.dataset.tema); marcarTema(); }));
+    window.addEventListener('storage', marcarTema);
+    marcarTema();
     $('busca').addEventListener('input', e => { S.q = e.target.value; if (S.conteudo) renderLista(); });
     document.addEventListener('click', e => { if (!e.target.closest('.conta-box')) fecharConta(); });
     document.addEventListener('keydown', e => {

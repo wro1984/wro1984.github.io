@@ -45,7 +45,7 @@ catálogo, perfis, acessos             (commit automático)                  mat
 ## Antes de cada push
 
 1. Atualize a versão com o mesmo número em `app.js` (`VERSION`), `cripto.js` (`VERSAO`), `sw.js` (`VERSION`) e nos
-   `?v=` do `index.html`. Versões diferentes = o HUB recusa abrir (de propósito).
+   `?v=` do `index.html` (inclui `tema.js`). Versões diferentes = o HUB recusa abrir (de propósito).
 2. Arquivo novo que o HUB usa? Inclua em `CORE` no `sw.js`.
 3. `npm test` (abre o pacote de exemplo cifrado pelo MAPI) e teste no navegador em ~390 px, claro e escuro.
 4. `git pull` antes do push (o MAPI faz commits no `hub.json`). Use merge, não force-push.
@@ -64,6 +64,7 @@ Abra <http://localhost:8000> e entre com `A0001` / `lago-vento-pedra` (dados de 
 |---|---|
 | `index.html` | estrutura e estilos (paleta da empresa, modo escuro; layout **A2 moderno** desde a 1.3: celular em coluna, a partir de 900 px barra no topo + tabela) |
 | `app.js` | entrada, abas por grupo, busca, fixados, conferência a cada 5 min, sair, instalação |
+| `tema.js` | tema claro/escuro/automático (`co-tema`), carregado no `<head>`; roda também no Node (`tests/tema.test.js`) |
 | `cripto.js` | abrir o `hub.json`, credencial no aparelho (roda também no Node, para os testes) |
 | `sw.js` | cache offline **só** dos arquivos do HUB |
 | `manifest.webmanifest`, `icons/` | instalação no celular (escopo `/`) |
@@ -75,5 +76,7 @@ Abra <http://localhost:8000> e entre com `A0001` / `lago-vento-pedra` (dados de 
 - Abas por grupo (Todos · Relatórios · Monitoramento · Outros) com a contagem; sem nenhum `grupo` no pacote, sem abas.
 - **Fixados** (estrela) são só uma preferência do aparelho: ficam no `localStorage` `hub.fix` como **códigos curtos** (por matrícula + app),
   nunca como lista legível de apps (regra do repositório: nada da lista de apps em texto aberto). Sair do HUB apaga.
-- Tema claro/escuro segue o aparelho (`prefers-color-scheme`). Busca ignora acento; `Ctrl+K` foca a busca no computador.
+- **Tema (1.4):** a pessoa escolhe **Automático · Claro · Escuro** no menu do avatar. Preferência do **aparelho** (não da pessoa): `localStorage` `co-tema`
+  (`auto` = sem a chave = segue o aparelho, como antes). `tema.js` roda no `<head>` e põe `data-tema` (`claro`/`escuro`) no `<html>`; o CSS só olha
+  `:root[data-tema=escuro]` (nada de `prefers-color-scheme` solto). Os apps do mesmo endereço leem a mesma chave. Sair do HUB **não** apaga o tema. Busca ignora acento; `Ctrl+K` foca a busca no computador.
 - Tabela e barra do topo valem a partir de 900 px; abaixo disso é a coluna do celular. Teste nos dois (390 e 1280 px).
