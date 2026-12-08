@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.4.0';
+  const VERSION = '1.5.0';
   const K_PKG = 'hub.pkg';
   const CONFERIR_MS = 5 * 60 * 1000;
   const $ = id => document.getElementById(id);
@@ -161,6 +161,30 @@
     if (!fixados.length && apps.length > 3 && !q) corpo.append(el('p', { class: 'dica' }, 'Toque na estrela para fixar os apps que você mais usa.'));
   }
 
+  // foto do avatar (perfil.js): no botão do topo e na prévia do menu; sem foto, o ícone de pessoa e as iniciais
+  function aplicarPerfil() {
+    const mat = S.conteudo && (S.conteudo.matricula || (S.cred && S.cred.matricula));
+    const p = mat ? window.CoPerfil.doUsuario(mat) : null, foto = p && p.foto;
+    const img = $('avatarImg'), prev = $('fotoPrev');
+    img.hidden = !foto; if (foto) img.src = foto; else img.removeAttribute('src');
+    document.querySelector('#btConta svg').style.display = foto ? 'none' : '';
+    prev.style.backgroundImage = foto ? `url("${foto}")` : ''; prev.textContent = foto ? '' : window.CoPerfil.iniciais(S.conteudo && S.conteudo.nome);
+    $('btFotoRem').hidden = !foto; $('btFoto').textContent = foto ? 'Trocar foto' : 'Escolher foto';
+  }
+  function iniciarFoto() {
+    $('btFoto').addEventListener('click', () => $('fotoArq').click());
+    $('btFotoRem').addEventListener('click', () => { const mat = S.conteudo && (S.conteudo.matricula || S.cred.matricula); if (mat) window.CoPerfil.removerFoto(mat); aplicarPerfil(); });
+    $('fotoArq').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      const nota = $('fotoNota'), antes = nota.textContent;
+      try {
+        const foto = await window.CoPerfil.fotoDeArquivo(f), mat = S.conteudo.matricula || S.cred.matricula;
+        if (!window.CoPerfil.definirFoto(mat, foto)) throw new Error('Não deu para guardar a foto neste aparelho.');
+        aplicarPerfil(); nota.textContent = antes;
+      } catch (err) { nota.textContent = err.message || 'Não consegui usar essa foto.'; setTimeout(() => { nota.textContent = antes; }, 5000); }
+    });
+  }
+
   function renderHub() {
     const c = S.conteudo;
     const primeiro = (c.nome || '').trim().split(/\s+/)[0];
@@ -171,6 +195,8 @@
     $('perfilTopo').textContent = c.perfil ? `perfil ${c.perfil}` : '';
     $('contaNome').textContent = c.nome || mat;
     $('contaMeta').textContent = [mat, c.perfil ? `perfil ${c.perfil}` : ''].filter(Boolean).join(' · ');
+    window.CoPerfil.identificar(mat, c.nome);                        // foto e nome ficam só neste aparelho, da matrícula que entrou
+    aplicarPerfil();
     $('versao').textContent = 'v' + VERSION;
     $('situacao').textContent = S.origem === 'guardado' ? 'sem internet · última lista guardada' : 'atualizado agora';
     renderLista();
@@ -204,6 +230,7 @@
     await cancelarAvisos();
     await HubCripto.apagarTudo();
     try { localStorage.removeItem(K_PKG); localStorage.removeItem(K_FIX); } catch (e) { /* segue */ }
+    window.CoPerfil.limpar();                                           // foto e nome são da pessoa: saem junto com o acesso
     S.cred = null; S.conteudo = null; S.aba = 'Todos'; S.q = ''; $('busca').value = '';
     mostrarLogin(msg);
   }
@@ -273,6 +300,7 @@
     $('btSair').addEventListener('click', sair);
     $('btAtualizar').addEventListener('click', () => { fecharConta(); conferir(); });
     $('btConta').addEventListener('click', alternarConta);
+    iniciarFoto();
     // tema claro/escuro/automático: preferência do aparelho (tema.js), vale também para os apps do mesmo endereço
     const marcarTema = () => document.querySelectorAll('.tema-opcoes [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === window.CoTema.pref())));
     document.querySelectorAll('.tema-opcoes [data-tema]').forEach(b => b.addEventListener('click', () => { window.CoTema.definir(b.dataset.tema); marcarTema(); }));

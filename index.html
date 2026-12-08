@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HUB">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="tema.js?v=1.4.0"></script>
+<script src="tema.js?v=1.5.0"></script>
 <style>
 :root{
   /* paleta da empresa (a mesma dos apps) */
@@ -99,6 +99,14 @@ input.txt:focus{outline:none;border-color:var(--p500);box-shadow:0 0 0 3px rgba(
 .conta-pop b{font-size:15px}
 .conta-pop .meta{font-size:13px;color:var(--ink2);line-height:1.5}
 .conta-pop button{min-height:44px;border-radius:14px;border:1px solid var(--borda);background:transparent;font-weight:600}
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar img[hidden]{display:none}
+.conta-pop .foto{display:grid;gap:6px}
+.conta-pop .foto-linha{display:flex;align-items:center;gap:12px}
+.conta-pop .foto-prev{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--campo);border:1px solid var(--borda);font-weight:750;font-size:18px;color:var(--ink2);background-size:cover;background-position:center}
+.conta-pop .foto-acoes{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.conta-pop .foto-acoes button{min-height:38px;padding:0 12px;font-size:13px;flex:1 1 auto}
 .conta-pop .tema{display:grid;gap:6px}
 .conta-pop .tema-opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:14px;border:1px solid var(--borda);background:var(--campo)}
 .conta-pop .tema-opcoes button{min-height:38px;padding:0 4px;border:0;border-radius:11px;font-size:13px;font-weight:650;color:var(--ink2)}
@@ -233,10 +241,20 @@ a.linha:active{background:var(--linha)}
         <div class="conta-nome"><b id="nomeTopo"></b><span id="perfilTopo"></span></div>
         <button type="button" class="avatar vidro" id="btConta" aria-label="Conta e configurações" aria-haspopup="true" aria-expanded="false" aria-controls="contaPop">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg>
+          <img id="avatarImg" alt="" hidden>
         </button>
         <div class="conta-pop" id="contaPop" hidden>
           <div><b id="contaNome"></b><div class="meta" id="contaMeta"></div></div>
           <div class="meta" id="situacao"></div>
+          <div class="foto" role="group" aria-label="Foto do perfil">
+            <span class="meta">Foto</span>
+            <div class="foto-linha">
+              <span class="foto-prev" id="fotoPrev" aria-hidden="true"></span>
+              <div class="foto-acoes"><button type="button" id="btFoto">Escolher foto</button><button type="button" id="btFotoRem" hidden>Remover</button></div>
+            </div>
+            <div class="meta tema-nota" id="fotoNota">Fica só neste aparelho. Aparece, com o seu nome, nas imagens que você compartilhar nos apps.</div>
+            <input type="file" id="fotoArq" accept="image/*" hidden>
+          </div>
           <div class="tema" role="group" aria-label="Tema das telas">
             <span class="meta">Tema</span>
             <div class="tema-opcoes">
@@ -267,7 +285,8 @@ a.linha:active{background:var(--linha)}
   </div>
 </main>
 
-<script src="cripto.js?v=1.4.0"></script>
-<script src="app.js?v=1.4.0"></script>
+<script src="perfil.js?v=1.5.0"></script>
+<script src="cripto.js?v=1.5.0"></script>
+<script src="app.js?v=1.5.0"></script>
 </body>
 </html>

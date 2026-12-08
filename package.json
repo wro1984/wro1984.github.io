@@ -2,6 +2,6 @@
   "name": "hub-dos-apps",
   "private": true,
   "scripts": {
-    "test": "node --test tests/cripto.test.js tests/tema.test.js"
+    "test": "node --test tests/cripto.test.js tests/tema.test.js tests/perfil.test.js"
   }
 }
