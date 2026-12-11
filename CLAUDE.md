@@ -40,7 +40,21 @@ catálogo, perfis, acessos             (commit automático)                  mat
    banco no login único: não mude o nome nem o formato (`{id, matricula, chave, salt, desde}`) sem mudar os apps juntos.
 6. **Sair do HUB é sair de todos os apps neste aparelho**: apaga a credencial, a foto e o nome do avatar (`co-perfil`) e cancela as inscrições de aviso (push) de
    todos os service workers deste endereço. Cada app apaga os próprios dados quando abre sem acesso.
-7. **Não carregar nada de fora**: sem CDNs, fontes externas, analytics. Os atalhos só aceitam endereços `https://`.
+7. **Não carregar nada de fora**: sem CDNs, fontes externas, analytics. Os atalhos só aceitam endereços `https://`. A única chamada de saída é ao Worker da caixa (Solicitar acesso).
+
+## Solicitar acesso (desde a 1.6.0)
+
+Quem ainda não tem acesso toca em **Solicitar acesso** na tela de entrada (`acesso.js`, endereço da caixa em `config.js`).
+O pedido (matrícula, nome, e-mail, motivo) vai para a **caixa de entrada do Problemas Sistêmicos** (Cloudflare Worker, versão
+**2.2.0 ou mais nova**, `POST /solicitar` com `app: "hub"`, protocolo `HUB-…`); o MAPI busca, o administrador aprova ou recusa
+(Comunicação → HUB dos apps → Solicitações de acesso) e a resposta volta por `POST /status`.
+
+- **O código de acesso nunca passa por aqui nem pela caixa**: aprovado, ele chega por e-mail. A tela só mostra a situação.
+- No aparelho fica só `hub.pedido` = `{protocolo, token, matricula, em}` (nada de nome, e-mail ou motivo).
+- O botão só aparece se `config.js` tiver o endereço **e** a caixa responder versão ≥ 2.2.0 (`GET /`): a caixa antiga ignora o
+  `app` e abriria o pedido na fila do Problemas Sistêmicos. Não remova essa conferência.
+- `config.js` só leva o endereço público da caixa. Nunca coloque chave ou token ali.
+- Ordem para colocar no ar: (1) publicar o Worker 2.2.0, (2) subir o MAPI com as solicitações e ligar a busca, (3) este push.
 
 ## Antes de cada push
 

@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.5.0';
+  const VERSION = '1.6.0';
   const K_PKG = 'hub.pkg';
   const CONFERIR_MS = 5 * 60 * 1000;
   const $ = id => document.getElementById(id);
@@ -46,6 +46,7 @@
   // ---------- telas ----------
   function mostrar(qual) {
     $('login').hidden = qual !== 'login';
+    $('pedido').hidden = qual !== 'pedido';
     $('hub').hidden = qual !== 'hub';
     $('carregando').hidden = qual !== 'carregando';
     $('cabLogin').hidden = qual === 'hub';          // no HUB a marca fica dentro da própria tela
@@ -55,7 +56,98 @@
   function mostrarLogin(msg) {
     mostrar('login');
     $('loginErro').textContent = msg || '';
+    renderAvisoPedido();
+    prepararSolicitar();
     setTimeout(() => $('loginMat').focus(), 50);
+  }
+
+  // ---------- solicitar acesso (acesso.js) ----------
+  // O botão só aparece com a caixa configurada (config.js) E atualizada (2.2.0+): a antiga abriria o pedido na fila de outro app.
+  const caixa = () => (window.HUB_CONFIG && window.HUB_CONFIG.caixa) || '';
+  let caixaOk = null, pollPedido = null;
+
+  let conferindoCaixa = null;
+  async function prepararSolicitar() {
+    if (!caixa() || !window.HubAcesso) return;
+    if (caixaOk === null) {                       // confere uma vez só por abertura (e de novo se não deu para conferir)
+      conferindoCaixa = conferindoCaixa || HubAcesso.disponivel(caixa()).then(ok => { conferindoCaixa = null; if (ok) caixaOk = true; return ok; });
+      await conferindoCaixa;
+    }
+    $('btSolicitar').hidden = !caixaOk;
+  }
+
+  function renderAvisoPedido() {
+    const p = window.HubAcesso && HubAcesso.lerPedido();
+    $('avisoPedido').hidden = !p;
+    if (p) $('avisoPedidoTx').textContent = 'Você tem um pedido de acesso (' + p.protocolo + ').';
+  }
+
+  function abrirPedido() {
+    mostrar('pedido');
+    $('pedErro').textContent = '';
+    const p = HubAcesso.lerPedido();
+    if (p) { mostrarSituacao(p); return; }
+    $('pedForm').hidden = false; $('pedStatus').hidden = true;
+    const mat = $('loginMat').value;
+    if (mat && !$('pedMat').value) $('pedMat').value = mat;
+    setTimeout(() => $('pedMat').focus(), 50);
+  }
+
+  function pararPoll() { if (pollPedido) { clearInterval(pollPedido); pollPedido = null; } }
+
+  function mostrarSituacao(p) {
+    $('pedForm').hidden = true; $('pedStatus').hidden = false;
+    $('pedProto').textContent = p.protocolo;
+    pintarSituacao('pendente', null);
+    atualizarPedido();
+    pararPoll();
+    pollPedido = setInterval(() => { if (!document.hidden && !$('pedido').hidden) atualizarPedido(); }, 30000);
+  }
+
+  function pintarSituacao(status, motivo) {
+    const [rot, txt] = HubAcesso.textoStatus(status);
+    const s = $('pedSit');
+    s.textContent = rot; s.className = 'sit' + (status === 'aprovado' ? ' ok' : (status === 'pendente' ? '' : ' nok'));
+    $('pedTexto').textContent = txt + (motivo ? ' ' + motivo : '');
+    $('pedEntrar').hidden = status !== 'aprovado';
+    if (status !== 'pendente') pararPoll();
+  }
+
+  async function atualizarPedido() {
+    const p = HubAcesso.lerPedido();
+    if (!p) return;
+    $('pedErro2').textContent = '';
+    try {
+      const r = await HubAcesso.consultar(caixa(), p);
+      pintarSituacao(r.status, r.status === 'pendente' ? null : r.motivo);
+    } catch (e) {
+      if (e.status === 404) { HubAcesso.limparPedido(); pararPoll(); $('pedErro2').textContent = 'Este pedido não está mais disponível (expirou). Faça um novo, se precisar.'; $('pedAtualizar').hidden = true; return; }
+      $('pedErro2').textContent = e.message;
+    }
+  }
+
+  async function enviarPedido(ev) {
+    ev.preventDefault();
+    const btn = $('pedBtn'), erro = $('pedErro');
+    erro.textContent = '';
+    const v = HubAcesso.validar({ matricula: $('pedMat').value, nome: $('pedNome').value, email: $('pedEmail').value, justificativa: $('pedMotivo').value });
+    if (!v.ok) { erro.textContent = v.erro; return; }
+    btn.disabled = true; btn.textContent = 'Enviando…';
+    try {
+      const r = await HubAcesso.enviar(caixa(), v.dados);
+      HubAcesso.guardarPedido({ protocolo: r.protocolo, token: r.token, matricula: v.dados.matricula });
+      $('pedidoForm').reset();
+      mostrarSituacao(HubAcesso.lerPedido());
+    } catch (e) {
+      erro.textContent = e.message || 'Não foi possível enviar o pedido.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Enviar pedido';
+    }
+  }
+
+  function voltarParaEntrar() {
+    pararPoll();
+    mostrarLogin('');
   }
 
   // o mesmo ícone da tela inicial do app; sem imagem (ou se ela não carregar, ex.: sem internet), o emoji
@@ -263,6 +355,7 @@
       catch (e) { /* sem IndexedDB (ex.: aba anônima): vale só enquanto a página estiver aberta */ }
       S.cred = r.cred; S.conteudo = r.conteudo; S.conferidoEm = Date.now();
       $('loginForm').reset();
+      if (window.HubAcesso) HubAcesso.limparPedido();          // já entrou: o pedido cumpriu o papel
       renderHub();
     } catch (e) {
       erro.textContent = e.message || 'Não foi possível entrar.';
@@ -297,6 +390,19 @@
   // ---------- início ----------
   async function iniciar() {
     $('loginForm').addEventListener('submit', entrar);
+    $('btSolicitar').addEventListener('click', abrirPedido);
+    $('btVerPedido').addEventListener('click', abrirPedido);
+    $('pedidoForm').addEventListener('submit', enviarPedido);
+    $('pedVoltar').addEventListener('click', voltarParaEntrar);
+    $('pedFechar').addEventListener('click', voltarParaEntrar);
+    $('pedAtualizar').addEventListener('click', atualizarPedido);
+    $('pedEntrar').addEventListener('click', () => {
+      const p = HubAcesso.lerPedido();
+      voltarParaEntrar();
+      if (p && !$('loginMat').value) $('loginMat').value = p.matricula;
+      $('loginChave').focus();
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('pedido').hidden) atualizarPedido(); });
     $('btSair').addEventListener('click', sair);
     $('btAtualizar').addEventListener('click', () => { fecharConta(); conferir(); });
     $('btConta').addEventListener('click', alternarConta);
@@ -336,7 +442,7 @@
     if (!S.conteudo && S.cred) mostrarLogin('Não consegui abrir a lista de apps. Confira a internet e tente de novo.');
   }
 
-  if (HubCripto.versao !== VERSION) {
+  if (HubCripto.versao !== VERSION || (window.HubAcesso && HubAcesso.versao !== VERSION)) {
     document.body.textContent = 'O HUB está numa versão diferente da dos arquivos de segurança. Feche e abra de novo para atualizar.';
     return;
   }

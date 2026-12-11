@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HUB">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="tema.js?v=1.5.0"></script>
+<script src="tema.js?v=1.6.0"></script>
 <style>
 :root{
   /* paleta da empresa (a mesma dos apps) */
@@ -153,6 +153,24 @@ a.linha:active{background:var(--linha)}
 :root[data-tema=escuro] .instalar{background:#1c1329}
 .instalar span{flex:1}
 .instalar button{border:0;border-radius:10px;background:var(--p700);color:#fff;padding:9px 14px;font-weight:700;flex:none}
+/* solicitar acesso */
+.btn-sec{width:100%;margin-top:12px;padding:13px;border-radius:14px;border:1.5px solid var(--borda);background:transparent;font-weight:700;font-size:15px;color:var(--acento)}
+.btn-link{border:0;background:transparent;color:var(--acento);font-weight:650;font-size:14px;padding:10px 4px;margin-top:6px;text-decoration:underline}
+.aviso-pedido{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--p50);border:1px dashed var(--p300);font-size:13.5px;color:var(--ink2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+:root[data-tema=escuro] .aviso-pedido{background:#1c1329}
+.aviso-pedido span{flex:1 1 180px}
+.aviso-pedido button{border:0;border-radius:10px;background:var(--p700);color:#fff;padding:9px 14px;font-weight:700}
+#pedido .card{margin-top:4vh}
+#pedido h2{margin:0 0 4px;font-size:22px}
+#pedido p.lead{margin:0 0 14px;color:var(--ink2)}
+#pedido .opc{font-weight:400;color:var(--ink3)}
+.proto{display:inline-block;margin:6px 0 2px;padding:8px 14px;border-radius:12px;background:var(--p50);border:1px solid var(--linha);font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+:root[data-tema=escuro] .proto{background:#1c1329}
+.sit{display:inline-block;margin:10px 0 4px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--p100);color:var(--p800)}
+.sit.ok{background:#e7f6cf;color:#3E7A00}
+.sit.nok{background:var(--badbg);color:var(--bad)}
+:root[data-tema=escuro] .sit{background:#33244a;color:#E6D8F5}
+:root[data-tema=escuro] .sit.ok{background:#2A3A12;color:#D2EDA0}
 .carregando{text-align:center;color:var(--ink2);padding:18vh 0}
 .rodape{text-align:center;color:var(--ink3);font-size:12px;margin-top:18px}
 
@@ -221,7 +239,46 @@ a.linha:active{background:var(--linha)}
         <button type="submit" class="btn" id="loginBtn">Entrar</button>
         <div class="erro" id="loginErro" role="alert" aria-live="polite"></div>
       </form>
-      <div class="ajuda">Maiúsculas, acentos, espaços e hífens não contam. Não tem acesso ou perdeu a chave? Fale com o administrador do MAPI.</div>
+      <div class="ajuda">Maiúsculas, acentos, espaços e hífens não contam. Perdeu a chave? Fale com o administrador do MAPI.</div>
+      <div id="avisoPedido" class="aviso-pedido" hidden>
+        <span id="avisoPedidoTx"></span>
+        <button type="button" id="btVerPedido">Ver o pedido</button>
+      </div>
+      <button type="button" class="btn-sec" id="btSolicitar" hidden>Não tem acesso? Solicitar acesso</button>
+    </div>
+  </section>
+
+  <section id="pedido" hidden>
+    <div class="card">
+      <div id="pedForm">
+        <h2>Solicitar acesso</h2>
+        <p class="lead">Informe seus dados. O administrador analisa o pedido e, aprovado, envia o código de acesso para o <b>e-mail</b> que você informar.</p>
+        <form id="pedidoForm" autocomplete="off" novalidate>
+          <label class="campo" for="pedMat">Matrícula</label>
+          <input id="pedMat" class="txt" name="matricula" maxlength="20" autocapitalize="characters" spellcheck="false">
+          <label class="campo" for="pedNome">Nome</label>
+          <input id="pedNome" class="txt" name="nome" maxlength="120" autocomplete="name">
+          <label class="campo" for="pedEmail">E-mail <span class="opc">(para receber o código)</span></label>
+          <input id="pedEmail" class="txt" name="email" type="email" maxlength="200" autocapitalize="none" autocomplete="email" spellcheck="false">
+          <label class="campo" for="pedMotivo">Por que você precisa do acesso? <span class="opc">(opcional)</span></label>
+          <input id="pedMotivo" class="txt" name="justificativa" maxlength="300">
+          <button type="submit" class="btn" id="pedBtn">Enviar pedido</button>
+          <div class="erro" id="pedErro" role="alert" aria-live="polite"></div>
+        </form>
+        <button type="button" class="btn-link" id="pedVoltar">Voltar para entrar</button>
+      </div>
+      <div id="pedStatus" hidden>
+        <h2>Seu pedido</h2>
+        <div>Protocolo</div>
+        <div class="proto" id="pedProto"></div>
+        <div><span class="sit" id="pedSit"></span></div>
+        <p class="lead" id="pedTexto"></p>
+        <div class="erro" id="pedErro2" role="alert" aria-live="polite"></div>
+        <button type="button" class="btn" id="pedEntrar" hidden>Entrar com meu código</button>
+        <button type="button" class="btn-sec" id="pedAtualizar">Atualizar a situação</button>
+        <button type="button" class="btn-link" id="pedFechar">Voltar para entrar</button>
+        <div class="ajuda">Guarde o protocolo. Nesta tela (neste aparelho) você acompanha a resposta; o código de acesso chega só por e-mail.</div>
+      </div>
     </div>
   </section>
 
@@ -285,8 +342,10 @@ a.linha:active{background:var(--linha)}
   </div>
 </main>
 
-<script src="perfil.js?v=1.5.0"></script>
-<script src="cripto.js?v=1.5.0"></script>
-<script src="app.js?v=1.5.0"></script>
+<script src="perfil.js?v=1.6.0"></script>
+<script src="config.js?v=1.6.0"></script>
+<script src="cripto.js?v=1.6.0"></script>
+<script src="acesso.js?v=1.6.0"></script>
+<script src="app.js?v=1.6.0"></script>
 </body>
 </html>
