@@ -1,0 +1,192 @@
+.pagina-help header.top {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(22px + var(--safe-t)) 20px 0;
+}
+
+.pagina-help .marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.pagina-help .logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--p500), var(--p700));
+  box-shadow: var(--brilho);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.pagina-help .logo:hover {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.pagina-help main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px calc(40px + var(--safe-b));
+}
+
+.pagina-help .card {
+  background: var(--glass);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--sh);
+  animation: helpSubir 0.45s ease;
+}
+
+@keyframes helpSubir {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pagina-help .card h2 {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  margin: 0 0 6px;
+}
+
+.pagina-help .lead {
+  color: var(--ink2);
+  margin: 0 0 24px;
+  line-height: 1.6;
+}
+
+.pagina-help #helpForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina-help .campo {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+  margin: 14px 0 6px;
+}
+
+.pagina-help .txt {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--borda);
+  background: var(--campo);
+  font-size: 15px;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.2s;
+}
+
+.pagina-help .txt::placeholder {
+  color: var(--ink3);
+}
+
+.pagina-help .txt:focus {
+  outline: none;
+  border-color: var(--p500);
+  box-shadow: 0 0 0 4px rgba(133, 73, 181, 0.15);
+  transform: translateY(-1px);
+}
+
+.pagina-help textarea.txt {
+  font: inherit;
+  color: inherit;
+  min-height: 130px;
+  padding: 13px 14px;
+  resize: vertical;
+}
+
+.pagina-help .btn {
+  width: 100%;
+  display: block;
+  margin-top: 18px;
+  padding: 15px;
+  border: none;
+  border-radius: 16px;
+  text-decoration: none;
+  text-align: center;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--p500), var(--p700));
+  box-shadow: var(--brilho);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    opacity 0.2s;
+}
+
+.pagina-help .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(100, 42, 144, 0.25);
+}
+
+.pagina-help .btn:active {
+  transform: translateY(0);
+}
+
+.pagina-help .btn + .btn {
+  margin-top: 12px;
+}
+
+.pagina-help .voltar {
+  margin-top: 10px;
+}
+
+.pagina-help .ajuda {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(100, 42, 144, 0.06),
+    rgba(236, 53, 125, 0.03)
+  );
+  border: 1px solid rgba(100, 42, 144, 0.12);
+  color: var(--ink2);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .pagina-help main {
+    padding: 18px 16px calc(32px + var(--safe-b));
+  }
+
+  .pagina-help .card {
+    padding: 20px;
+  }
+
+  .pagina-help .card h2 {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-help *,
+  .pagina-help .card {
+    transition: none !important;
+    animation: none !important;
+  }
+}

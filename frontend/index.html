@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+
+    <title>HUB · Centro de Operações</title>
+
+    <meta
+      name="description"
+      content="Os apps do Centro de Operações em um só lugar: entre uma vez e abra os apps liberados para você."
+    />
+
+    <meta name="theme-color" content="#642A90" />
+    <meta name="robots" content="noindex" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Ícones -->
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-512.png" />
+
+    <!-- Configurações para dispositivos móveis -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="HUB" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+
+    <!-- Inicialização do tema -->
+    <script>
+      (function () {
+        try {
+          var p = localStorage.getItem('co-tema') || 'auto';
+
+          if (p !== 'auto' && p !== 'claro' && p !== 'escuro') {
+            p = 'auto';
+          }
+
+          var escuro =
+            p === 'escuro' ||
+            (p === 'auto' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+          document.documentElement.dataset.tema = escuro
+            ? 'escuro'
+            : 'claro';
+
+          document.documentElement.dataset.temaPref = p;
+        } catch (e) {
+          // Mantém a aplicação funcionando caso o armazenamento esteja indisponível.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
