@@ -1,6 +1,6 @@
 /* HUB dos apps — acesso e criptografia do hub.json publicado pelo MAPI. */
 
-export const VERSAO = '1.5.0';
+export const VERSAO = '2.0.0';
 
 const C =
   typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.subtle
@@ -14,7 +14,7 @@ const APP = 'hub';
 const PREFIXO = 'hub:';
 const ITER_MIN = 100000;
 const ITER_MAX = 2000000;
-const MSG_LOGIN = 'Matrícula ou chave incorreta, ou acesso ainda não liberado.';
+const MSG_LOGIN = 'Matrícula e chave incorreta, ou acesso ainda não liberado.';
 
 const DB = 'co-hub-acesso';
 const ST = 'cred';
@@ -137,18 +137,17 @@ export async function entrar(pacote, matricula, codigo) {
 
   conferePacote(pacote);
 
-  console.log('[CRIPTO] 1. Pacote validado');
+
 
   const id = await idDe(matricula);
   const item = pacote.acessos[id];
 
-  console.log('[CRIPTO] 2. Registro encontrado:', Boolean(item));
+
 
   if (!item) {
     throw erro('codigo', MSG_LOGIN);
   }
 
-  console.log('[CRIPTO] 3. Derivando chave criptográfica');
 
   const chave = await chaveDoCodigo(
     codigo,
@@ -156,7 +155,7 @@ export async function entrar(pacote, matricula, codigo) {
     pacote.kdf.iter
   );
 
-  console.log('[CRIPTO] 4. Chave derivada');
+  
 
   const conteudo = await abrirConteudo(item, chave);
 

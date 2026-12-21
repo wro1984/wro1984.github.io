@@ -3,7 +3,6 @@ import { conferePacote } from './cripto';
 export const K_PKG = 'hub.pkg';
 export const K_FIX = 'hub.fix';
 export const CONFERIR_MS = 5 * 60 * 1000;
-
 export const TODOS = 'Todos';
 export const OUTROS = 'Outros';
 export const COR_GRUPO = {
@@ -104,9 +103,7 @@ export async function baixarPacote() {
         // Cache local corrompido: cai no erro abaixo
       }
     }
-    throw new Error(
-      `Não consegui baixar a lista de apps (${e?.message || 'erro desconhecido'}).`
-    );
+    throw new Error( `Não foi possível  baixar a lista de apps (${e?.message || 'erro desconhecido'}).` );
   }
 }
 

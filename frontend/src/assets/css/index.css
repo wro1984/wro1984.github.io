@@ -284,12 +284,6 @@ input.txt:focus {
   padding: 18vh 0;
 }
 
-.rodape {
-  text-align: center;
-  color: var(--ink3);
-  font-size: 12px;
-  margin-top: 18px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   * {

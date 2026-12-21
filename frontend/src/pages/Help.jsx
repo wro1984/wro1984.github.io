@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../assets/css/help.css';
+import LogoHub from '../components/LogoHub';
 
 const API_URL = 'https://gentle-band-9798.wro-1984.workers.dev';
 const STORAGE_KEY = 'hub.pedido';
@@ -71,10 +72,10 @@ function lerPedido() {
 function guardarPedido(pedido) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pedido));
-    console.log('[HUB] Pedido salvo no localStorage.');
+   
     return true;
   } catch (erro) {
-    console.warn('[HUB] Não foi possível salvar o pedido localmente.');
+    c
     return false;
   }
 }
@@ -82,16 +83,7 @@ function guardarPedido(pedido) {
 async function chamarWorker(rota, payload, signal) {
   const url = `${API_URL}${rota}`;
 
-  console.group(`[HUB] Requisição ${rota}`);
-  console.log('URL:', url);
-  console.log('Método: POST');
-  console.log('Aplicação:', rota === '/solicitar' ? payload.app : 'consulta');
-  console.log('Matrícula informada:', Boolean(payload.matricula));
-  console.log('Nome informado:', Boolean(payload.nome));
-  console.log('E-mail informado:', Boolean(payload.email));
-  console.log('Justificativa informada:', Boolean(payload.justificativa));
-  console.log('Protocolo:', payload.protocolo || 'novo pedido');
-  console.groupEnd();
+
 
   let resposta;
 
@@ -119,18 +111,10 @@ async function chamarWorker(rota, payload, signal) {
     );
   }
 
-  console.log('[HUB] Status HTTP:', resposta.status);
-  console.log('[HUB] Resposta OK:', resposta.ok);
 
   const dados = await resposta.json().catch(() => ({}));
 
-  console.log('[HUB] Dados retornados:', {
-    protocolo: dados.protocolo || null,
-    tokenRecebido: Boolean(dados.token),
-    status: dados.status || null,
-    motivo: dados.motivo || null,
-    erro: dados.erro || null,
-  });
+
 
   if (!resposta.ok) {
     console.error('[HUB] Erro HTTP:', resposta.status, dados.erro);
@@ -199,7 +183,7 @@ export default function Help() {
     const timeout = setTimeout(() => controller.abort(), 15000);
 
     try {
-      console.log('[HUB] Iniciando envio da solicitação...');
+     
 
       const dados = await chamarWorker(
         '/solicitar',
@@ -235,80 +219,66 @@ export default function Help() {
         mensagem: '',
       });
 
-      console.log('[HUB] Solicitação enviada com sucesso!');
-      console.log('[HUB] Protocolo gerado:', dados.protocolo);
-      console.log('[HUB] Token recebido:', Boolean(dados.token));
-      console.log('[HUB] Aguardando análise do MAPI.');
+      
     } catch (erroEnvio) {
-      console.error('[HUB] Erro ao enviar:', erroEnvio.message);
+      
       setErro(erroEnvio.message);
     } finally {
       clearTimeout(timeout);
       enviandoRef.current = false;
       setEnviando(false);
 
-      console.log('[HUB] Finalizou tentativa de envio.');
     }
   }
 
-  async function consultarPedido(pedidoAtual = pedido) {
-    if (!pedidoAtual || consultandoRef.current) return;
+    async function consultarPedido(pedidoAtual = pedido) {
+      if (!pedidoAtual || consultandoRef.current) return;
 
-    consultandoRef.current = true;
-    setConsultando(true);
-    setErro('');
+      consultandoRef.current = true;
+      setConsultando(true);
+      setErro('');
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
 
-    try {
-      console.log('[HUB] Consultando situação do pedido...');
-      console.log('[HUB] Protocolo:', pedidoAtual.protocolo);
+      try {
+      
 
-      const dados = await chamarWorker(
-        '/status',
-        {
-          protocolo: pedidoAtual.protocolo,
-          token: pedidoAtual.token,
-        },
-        controller.signal
-      );
+        const dados = await chamarWorker(
+          '/status',
+          {
+            protocolo: pedidoAtual.protocolo,
+            token: pedidoAtual.token,
+          },
+          controller.signal
+        );
 
-      const novoStatus = dados.status || 'pendente';
+        const novoStatus = dados.status || 'pendente';
 
-      setStatus(novoStatus);
-      setMotivo(dados.motivo || '');
+        setStatus(novoStatus);
+        setMotivo(dados.motivo || '');
 
-      console.log('[HUB] Situação atual:', novoStatus);
-      console.log('[HUB] Atualizado em:', dados.atualizado_em || 'não informado');
 
-      if (novoStatus === 'aprovado') {
-        console.log('[HUB] Pedido aprovado pelo administrador.');
+       
+      } catch (erroConsulta) {
+        console.error('[HUB] Erro na consulta:', erroConsulta.message);
+
+        if (erroConsulta.status === 404) {
+          setErro('Este pedido não está mais disponível. Faça uma nova solicitação.');
+          return;
+        }
+
+        setErro(erroConsulta.message);
+      } finally {
+        clearTimeout(timeout);
+        consultandoRef.current = false;
+        setConsultando(false);
       }
-
-      if (novoStatus === 'recusado') {
-        console.warn('[HUB] Pedido recusado.');
-      }
-    } catch (erroConsulta) {
-      console.error('[HUB] Erro na consulta:', erroConsulta.message);
-
-      if (erroConsulta.status === 404) {
-        setErro('Este pedido não está mais disponível. Faça uma nova solicitação.');
-        return;
-      }
-
-      setErro(erroConsulta.message);
-    } finally {
-      clearTimeout(timeout);
-      consultandoRef.current = false;
-      setConsultando(false);
-    }
   }
 
   useEffect(() => {
     if (!pedido) return;
 
-    console.log('[HUB] Pedido encontrado:', pedido.protocolo);
 
     consultarPedido(pedido);
 
@@ -342,17 +312,18 @@ export default function Help() {
     setErro('');
     setSucesso('');
 
-    console.log('[HUB] Acompanhamento local removido.');
   }
 
   return (
     <div className="pagina-help">
-      <header className="top">
-        <div className="marca">
-          <div className="logo">🔐</div>
-          <span>HUB</span>
-        </div>
-      </header>
+   <header className="top">
+  <div className="marca">
+    <div className="logo">
+      <LogoHub />
+    </div>
+    <span>HUB</span>
+  </div>
+</header>
 
       <main>
         <section className="card">

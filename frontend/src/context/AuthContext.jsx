@@ -157,27 +157,22 @@ export function AuthProvider({ children }) {
 const entrar = useCallback(
   async (mat, chave) => {
     try {
-      console.log('[AUTH] 1. Iniciando autenticação');
+     
 
       const baixado = await baixarPacote();
 
-      console.log('[AUTH] 2. Pacote baixado:', {
-        origem: baixado.origem,
-        app: baixado.pacote?.app,
-        versao: baixado.pacote?.v,
-      });
+    
 
-      console.log('[AUTH] 3. Validando matrícula e chave');
+   
 
       const r = await entrarPacote(baixado.pacote, mat, chave);
 
-      console.log('[AUTH] 4. Credenciais validadas');
 
       try {
         await salvarCred(r.cred);
-        console.log('[AUTH] 5. Credencial salva');
+   
       } catch (erro) {
-        console.warn('[AUTH] Falha ao salvar credencial:', erro);
+    
         // Sem IndexedDB: a sessão vale apenas enquanto a página estiver aberta.
       }
 
@@ -186,13 +181,9 @@ const entrar = useCallback(
 
       aplicarConteudo(r.conteudo, r.cred, baixado.origem);
 
-      console.log('[AUTH] 6. Estado de autenticação atualizado');
+   
     } catch (erro) {
-      console.error('[AUTH] Falha na autenticação:', {
-        nome: erro?.name,
-        codigo: erro?.code,
-        mensagem: erro?.message,
-      });
+   
 
       throw erro;
     }
