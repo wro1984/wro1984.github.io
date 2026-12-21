@@ -26,9 +26,6 @@
     box-shadow 0.25s ease;
 }
 
-.pagina-help .logo:hover {
-  transform: translateY(-2px) rotate(-3deg);
-}
 
 .pagina-help main {
   max-width: 640px;
