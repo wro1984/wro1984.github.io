@@ -1,0 +1,669 @@
+
+
+#hub {
+  --linha-h: 62px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* --- Topo: marca, saudação, busca e abas --- */
+
+#hub .topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "saud conta"
+    "busca busca"
+    "abas abas";
+  gap: 12px 14px;
+  align-items: center;
+}
+
+#hub .topo .marca {
+  grid-area: marca;
+  display: none;
+}
+
+#hub .saud {
+  grid-area: saud;
+  min-width: 0;
+}
+
+#hub .saud small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+#hub .saud h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+#hub .busca {
+  grid-area: busca;
+  position: relative;
+}
+
+#hub .busca svg {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  margin-top: -9px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  color: var(--ink2);
+}
+
+#hub .busca input {
+  width: 100%;
+  height: 50px;
+  padding: 0 18px 0 46px;
+  border-radius: 25px;
+  border: 1px solid var(--borda);
+  background: var(--campo);
+  font-size: 16px;
+}
+
+#hub .busca input::placeholder {
+  color: var(--ink2);
+  opacity: 0.75;
+}
+
+#hub .busca input:focus {
+  outline: 2px solid var(--p300);
+  outline-offset: 2px;
+}
+
+#hub .abas {
+  grid-area: abas;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 26px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#hub .abas::-webkit-scrollbar {
+  display: none;
+}
+
+#hub .aba {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#hub .aba[aria-selected="true"] {
+  background: var(--abaon);
+  color: var(--abatx);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+#hub .aba .n {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--campo);
+  color: var(--ink);
+  font-size: 11.5px;
+}
+
+#hub .aba[aria-selected="true"] .n {
+  background: var(--p500);
+  color: #fff;
+}
+
+/* --- Conta e menu popover --- */
+
+#hub .conta-box {
+  grid-area: conta;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#hub .conta-nome {
+  display: none;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+#hub .conta-nome span {
+  display: block;
+  color: var(--ink2);
+}
+
+#hub .avatar {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+}
+
+#hub .avatar svg {
+  width: 22px;
+  height: 22px;
+}
+
+#hub .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#hub .conta-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(300px, calc(100vw - 40px));
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--borda);
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#hub .conta-pop b {
+  font-size: 15px;
+}
+
+#hub .conta-pop .meta {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+
+#hub .conta-pop button {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--borda);
+  background: transparent;
+  font-weight: 600;
+}
+
+#hub .conta-pop .foto,
+#hub .conta-pop .tema {
+  display: grid;
+  gap: 6px;
+}
+
+#hub .conta-pop .foto-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#hub .conta-pop .foto-prev {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--campo);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--borda);
+  font-size: 18px;
+  font-weight: 750;
+  color: var(--ink2);
+}
+
+#hub .conta-pop .foto-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+#hub .conta-pop .foto-acoes button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+  flex: 1 1 auto;
+}
+
+#hub .conta-pop .tema-opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 14px;
+  border: 1px solid var(--borda);
+  background: var(--campo);
+}
+
+#hub .conta-pop .tema-opcoes button {
+  min-height: 38px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink2);
+}
+
+#hub .conta-pop .tema-opcoes button[aria-pressed="true"] {
+  background: var(--acento);
+  color: #fff;
+  box-shadow: var(--brilho);
+}
+
+:root[data-tema="escuro"] #hub .conta-pop .tema-opcoes button[aria-pressed="true"] {
+  color: #1b1030;
+}
+
+#hub .conta-pop .tema-nota {
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+
+#hub .conta-pop button.sair {
+  background: var(--badbg);
+  color: var(--bad);
+  border-color: transparent;
+}
+
+/* --- Corpo e fixados --- */
+
+#hub .corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 18px;
+}
+
+#hub .fixados h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+#hub .fix-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+#hub a.fix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border-radius: 20px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  transition: transform 0.15s;
+}
+
+#hub a.fix:active {
+  transform: scale(0.97);
+}
+
+#hub a.fix .app-ic {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 30px;
+}
+
+/* --- Lista de apps --- */
+
+#hub .lista {
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+#hub .lista-cab {
+  display: none;
+}
+
+#hub .item {
+  display: flex;
+  align-items: center;
+}
+
+#hub .item + .item {
+  border-top: 1px solid var(--linha);
+}
+
+#hub a.linha {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--linha-h);
+  padding: 10px 4px 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+#hub a.linha:active {
+  background: var(--linha);
+}
+
+#hub .app-ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--p100);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 24px;
+  box-shadow: var(--brilho);
+}
+
+#hub .app-ic.com-img {
+  background: transparent;
+  overflow: hidden;
+}
+
+#hub .app-ic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+:root[data-tema="escuro"] #hub .app-ic:not(.com-img) {
+  background: #33244a;
+}
+
+#hub .tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#hub .tx .nome {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#hub .tx .desc {
+  font-size: 12.5px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#hub .abrir {
+  display: none;
+}
+
+#hub .estrela {
+  width: 48px;
+  height: var(--linha-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+#hub .estrela svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+#hub .estrela[aria-pressed="true"] {
+  color: #ffb84d;
+}
+
+#hub .estrela[aria-pressed="true"] svg {
+  fill: var(--estrela);
+}
+
+/* --- Estados vazios e dica --- */
+
+#hub .sem {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+#hub .dica {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+
+#hub .vazio {
+  padding: 28px 20px;
+  border-radius: var(--r);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+#hub .vazio-ic {
+  font-size: 34px;
+}
+
+#hub .vazio span {
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+/* --- Desktop (>= 900px) --- */
+
+@media (min-width: 900px) {
+  main.pagina-hub {
+    max-width: 1120px;
+    padding: 22px 40px 40px;
+  }
+
+  #hub {
+    --linha-h: 68px;
+    --cols-lista: 46px 230px minmax(0, 1fr) 70px;
+    --estrela-w: 48px;
+    --estrela-mr: 16px;
+    max-width: 1080px;
+  }
+
+  #hub .topo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "marca busca conta"
+      "saud saud abas";
+    gap: 22px 20px;
+    align-items: end;
+  }
+
+  #hub .topo .marca {
+    display: flex;
+    align-self: center;
+  }
+
+  #hub .busca {
+    width: 100%;
+    max-width: 520px;
+    align-self: center;
+    justify-self: center;
+  }
+
+  #hub .busca input {
+    height: 46px;
+    border-radius: 23px;
+    font-size: 15px;
+  }
+
+  #hub .conta-nome {
+    display: block;
+  }
+
+  #hub .conta-box {
+    align-self: center;
+    justify-self: end;
+  }
+
+  #hub .saud h2 {
+    font-size: 32px;
+    letter-spacing: -0.7px;
+  }
+
+  #hub .abas {
+    justify-self: end;
+  }
+
+  #hub .aba {
+    flex: none;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+
+  #hub .aba .n {
+    font-size: 12px;
+  }
+
+  #hub .corpo {
+    gap: 22px;
+    margin-top: 22px;
+  }
+
+  #hub .fix-grade {
+    grid-template-columns: repeat(auto-fill, 140px);
+    gap: 14px;
+  }
+
+  #hub a.fix {
+    padding: 16px 8px;
+    border-radius: 22px;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  #hub a.fix:hover {
+    transform: translateY(-2px);
+  }
+
+  #hub a.fix .app-ic {
+    width: 60px;
+    height: 60px;
+    border-radius: 19px;
+  }
+
+  #hub .lista {
+    border-radius: 26px;
+  }
+
+  #hub .lista-cab,
+  #hub a.linha {
+    display: grid;
+    grid-template-columns: var(--cols-lista);
+    gap: 16px;
+  }
+
+  #hub .lista-cab {
+    padding: 14px calc(var(--estrela-w) + var(--estrela-mr)) 14px 24px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink2);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  #hub .lista-cab span:first-child {
+    grid-column: 1 / 3;
+  }
+
+  #hub a.linha {
+    align-items: center;
+    padding: 10px 0 10px 24px;
+  }
+
+  #hub .item:hover {
+    background: var(--linha);
+  }
+
+  #hub a.linha:active {
+    background: transparent;
+  }
+
+  #hub .app-ic {
+    width: 46px;
+    height: 46px;
+  }
+
+  #hub .tx {
+    display: contents;
+  }
+
+  #hub .tx .desc {
+    font-size: 13.5px;
+    white-space: normal;
+  }
+
+  #hub .abrir {
+    display: block;
+    text-align: right;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--acento);
+  }
+
+  #hub .estrela {
+    width: var(--estrela-w);
+    margin-right: var(--estrela-mr);
+  }
+
+  #hub .dica {
+    margin: 0;
+  }
+}

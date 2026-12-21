@@ -1,0 +1,292 @@
+:root {
+  /* paleta da empresa (a mesma dos apps) */
+  --roxo: #642A90;
+  --verdeB: #99CC33;
+  --laranja: #FF9901;
+  --rosa: #EC357D;
+  --p50: #f6f1fa;
+  --p100: #ebe0f4;
+  --p200: #d5bfe7;
+  --p300: #b48fd3;
+  --p500: #8549b5;
+  --p700: #642A90;
+  --p800: #52227a;
+  --p900: #3a1658;
+  --bg: #F4F0F9;
+  --card: #fff;
+  --ink: #1f1530;
+  --ink2: #5b5068;
+  --ink3: #8a7f99;
+  --line: #e6e0ee;
+  --bad: #c41a60;
+  --badbg: #fde6ef;
+  --r: 20px;
+  --sh: 0 1px 3px rgba(58, 22, 88, .05), 0 10px 28px rgba(58, 22, 88, .09);
+  /* A2 moderno: vidro sobre fundo com brilho roxo */
+  --glass: rgba(255, 255, 255, .78);
+  --campo: #fff;
+  --borda: rgba(100, 42, 144, .14);
+  --linha: rgba(100, 42, 144, .1);
+  --acento: #642A90;
+  --brilho: 0 6px 16px rgba(100, 42, 144, .28);
+  --abaon: #fff;
+  --abatx: #3a1658;
+  --estrela: #FF9901;
+  --fundo: radial-gradient(90% 50% at 100% 0%, #E4D6F3 0%, transparent 62%),
+    radial-gradient(70% 45% at 0% 78%, #F5E6F0 0%, transparent 62%);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #120A1A;
+  --card: #221832;
+  --ink: #F3EDFA;
+  --ink2: #C9BCD8;
+  --ink3: #9a8eb0;
+  --line: #352849;
+  --bad: #ff6fa5;
+  --badbg: #3f1226;
+  --sh: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 10px 28px rgba(0, 0, 0, .38);
+  --glass: rgba(255, 255, 255, .07);
+  --campo: rgba(255, 255, 255, .08);
+  --borda: rgba(255, 255, 255, .13);
+  --linha: rgba(255, 255, 255, .09);
+  --acento: #C6A3E8;
+  --brilho: 0 6px 18px rgba(133, 73, 181, .45);
+  --abaon: rgba(255, 255, 255, .16);
+  --abatx: #fff;
+  --fundo: radial-gradient(90% 50% at 100% 0%, #43246a 0%, transparent 62%),
+    radial-gradient(70% 45% at 0% 78%, #2c1233 0%, transparent 62%);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+body {
+  background: transparent;
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--fundo), var(--bg);
+  pointer-events: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--p300);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.vidro {
+  background: var(--glass);
+  border: 1px solid var(--borda);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* marca (entrada e HUB desktop) */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.3px;
+}
+
+.marca .logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--p500), var(--p700));
+  display: grid;
+  place-items: center;
+  box-shadow: var(--brilho);
+  flex: none;
+}
+
+.marca .logo svg {
+  width: 22px;
+  height: 22px;
+}
+
+header.top {
+  padding: calc(18px + var(--safe-t)) 20px 0;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 20px calc(28px + var(--safe-b));
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 22px 20px;
+}
+
+/* entrada (Home / Login) */
+#login .card {
+  margin-top: 6vh;
+}
+
+#login h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+#login p.lead {
+  margin: 0 0 18px;
+  color: var(--ink2);
+}
+
+label.campo {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+  margin: 12px 0 6px;
+}
+
+input.txt {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-size: 16px;
+}
+
+input.txt:focus {
+  outline: none;
+  border-color: var(--p500);
+  box-shadow: 0 0 0 3px rgba(133, 73, 181, .18);
+}
+
+.ver {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink2);
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.ver input {
+  width: auto;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--p700);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.erro {
+  color: var(--bad);
+  font-size: 14px;
+  min-height: 20px;
+  margin-top: 10px;
+}
+
+.ajuda {
+  font-size: 13px;
+  color: var(--ink3);
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+/* utilitários compartilhados */
+.instalar {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--p50);
+  border: 1px dashed var(--p300);
+  font-size: 13.5px;
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:root[data-tema="escuro"] .instalar {
+  background: #1c1329;
+}
+
+.instalar span {
+  flex: 1;
+}
+
+.instalar button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--p700);
+  color: #fff;
+  padding: 9px 14px;
+  font-weight: 700;
+  flex: none;
+}
+
+.carregando {
+  text-align: center;
+  color: var(--ink2);
+  padding: 18vh 0;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
