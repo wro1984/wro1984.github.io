@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.6.0';
+  const VERSION = '1.6.1';
   const K_PKG = 'hub.pkg';
   const CONFERIR_MS = 5 * 60 * 1000;
   const $ = id => document.getElementById(id);
@@ -163,8 +163,8 @@
   }
 
   // ---------- grupos, busca e fixados (layout A2 moderno) ----------
-  const TODOS = 'Todos', OUTROS = 'Outros';
-  const COR_GRUPO = { 'Relatórios': '#B48FD3', 'Monitoramento': '#FF9901', [OUTROS]: '#99CC33' };
+  const TODOS = 'Todos', OUTROS = 'Outros', HML = 'Homologação';
+  const COR_GRUPO = { 'Relatórios': '#B48FD3', 'Monitoramento': '#FF9901', [OUTROS]: '#99CC33', [HML]: '#2a9d8f' };
   const K_FIX = 'hub.fix';
   const grupoDe = a => (a.grupo || OUTROS);
   const sem = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -195,11 +195,29 @@
 
   function abasDisponiveis(apps) {
     const grupos = [];
-    apps.forEach(a => { const g = grupoDe(a); if (!grupos.includes(g)) grupos.push(g); });
-    if (grupos.length === 1 && grupos[0] === OUTROS) return [];       // ninguém tem grupo: sem abas
+    // Homologação não entra nas abas (uma aba a mais na barra que rola passava despercebida): ela é um bloco à parte, abaixo da lista
+    apps.forEach(a => { const g = grupoDe(a); if (g === HML) return; if (!grupos.includes(g)) grupos.push(g); });
+    if (!grupos.length || (grupos.length === 1 && grupos[0] === OUTROS)) return [];       // ninguém tem grupo (ou só homologação): sem abas
     const ordem = ['Relatórios', 'Monitoramento'];
     grupos.sort((x, y) => (ordem.includes(x) ? ordem.indexOf(x) : 9) - (ordem.includes(y) ? ordem.indexOf(y) : 9) || x.localeCompare(y));
     return [TODOS, ...grupos];
+  }
+
+  // uma linha da lista (a mesma para os apps de produção e para os de homologação)
+  function linhaDoApp(a, fixos) {
+    const g = grupoDe(a), fixo = fixos.has(codApp(a));
+    const estrela = el('button', { type: 'button', class: 'estrela', 'aria-pressed': String(fixo), 'aria-label': (fixo ? 'Desafixar ' : 'Fixar ') + a.nome });
+    estrela.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>';
+    estrela.addEventListener('click', () => alternarFixo(a));
+    const ponto = el('i', { title: g }); ponto.style.background = COR_GRUPO[g] || '';
+    const ponto2 = el('i', {}); ponto2.style.background = COR_GRUPO[g] || 'var(--ink3)';
+    return el('div', { class: 'item' },
+      el('a', { class: 'linha', href: a.url },
+        iconeDoApp(a),
+        el('span', { class: 'tx' }, el('span', { class: 'nome' }, a.nome, g === HML ? el('b', { class: 'hml-tag' }, 'HML') : ponto), a.descricao ? el('span', { class: 'desc' }, a.descricao) : el('span', { class: 'desc' })),
+        el('span', { class: 'grupo' }, ponto2, g),
+        el('span', { class: 'abrir' }, 'Abrir')),
+      estrela);
   }
 
   function renderLista() {
@@ -211,7 +229,7 @@
     const bate = a => !q || sem(a.nome + ' ' + a.descricao + ' ' + grupoDe(a)).includes(q);
     abasEl.hidden = !abas.length;
     abasEl.replaceChildren(...abas.map(n => {
-      const qtd = apps.filter(a => (n === TODOS || grupoDe(a) === n) && bate(a)).length;
+      const qtd = apps.filter(a => grupoDe(a) !== HML && (n === TODOS || grupoDe(a) === n) && bate(a)).length;   // "Todos" conta só a produção (a homologação tem o bloco dela)
       const b = el('button', { type: 'button', class: 'aba', role: 'tab', 'aria-selected': String(S.aba === n) }, n, el('span', { class: 'n' }, qtd));
       b.addEventListener('click', () => { S.aba = n; renderLista(); });
       return b;
@@ -225,31 +243,31 @@
       return;
     }
     const fixos = lerFix();
-    const itens = apps.filter(a => (S.aba === TODOS || grupoDe(a) === S.aba) && bate(a));
+    const itens = apps.filter(a => grupoDe(a) !== HML && (S.aba === TODOS || grupoDe(a) === S.aba) && bate(a));
+    // Homologação: bloco próprio abaixo da lista, só na visão "Todos" (ou sem abas)
+    const itensHml = S.aba === TODOS ? apps.filter(a => grupoDe(a) === HML && bate(a)) : [];
     const fixados = apps.filter(a => fixos.has(codApp(a)));
     if (fixados.length && !q && S.aba === TODOS) {
       corpo.append(el('section', { class: 'fixados', 'aria-label': 'Fixados' }, el('h3', {}, 'Fixados'),
-        el('div', { class: 'fix-grade' }, fixados.map(a => el('a', { class: 'fix vidro', href: a.url }, iconeDoApp(a), a.nome)))));
+        el('div', { class: 'fix-grade' }, fixados.map(a => el('a', { class: 'fix vidro', href: a.url }, iconeDoApp(a), a.nome, grupoDe(a) === HML ? el('b', { class: 'hml-tag' }, 'HML') : '')))));
     }
-    const lista = el('div', { class: 'lista vidro' });
-    lista.append(el('div', { class: 'lista-cab', 'aria-hidden': 'true' }, el('span', {}, 'App'), el('span', {}, 'Descrição'), el('span', {}, 'Grupo'), el('span', {})));
-    if (!itens.length) lista.append(el('div', { class: 'sem' }, 'Nenhum app encontrado.'));
-    itens.forEach(a => {
-      const g = grupoDe(a), fixo = fixos.has(codApp(a));
-      const estrela = el('button', { type: 'button', class: 'estrela', 'aria-pressed': String(fixo), 'aria-label': (fixo ? 'Desafixar ' : 'Fixar ') + a.nome });
-      estrela.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>';
-      estrela.addEventListener('click', () => alternarFixo(a));
-      const ponto = el('i', { title: g }); ponto.style.background = COR_GRUPO[g] || '';
-      const ponto2 = el('i', {}); ponto2.style.background = COR_GRUPO[g] || 'var(--ink3)';
-      lista.append(el('div', { class: 'item' },
-        el('a', { class: 'linha', href: a.url },
-          iconeDoApp(a),
-          el('span', { class: 'tx' }, el('span', { class: 'nome' }, a.nome, ponto), a.descricao ? el('span', { class: 'desc' }, a.descricao) : el('span', { class: 'desc' })),
-          el('span', { class: 'grupo' }, ponto2, g),
-          el('span', { class: 'abrir' }, 'Abrir')),
-        estrela));
-    });
-    corpo.append(lista);
+    const cabecalho = () => el('div', { class: 'lista-cab', 'aria-hidden': 'true' }, el('span', {}, 'App'), el('span', {}, 'Descrição'), el('span', {}, 'Grupo'), el('span', {}));
+    // só homologação liberada e nenhuma busca em curso: não mostra a lista de produção vazia
+    if (itens.length || !itensHml.length) {
+      const lista = el('div', { class: 'lista vidro' }, cabecalho());
+      if (!itens.length) lista.append(el('div', { class: 'sem' }, 'Nenhum app encontrado.'));
+      itens.forEach(a => lista.append(linhaDoApp(a, fixos)));
+      corpo.append(lista);
+    }
+    if (itensHml.length) {
+      const bloco = el('section', { class: 'hml', 'aria-label': 'Apps em homologação' },
+        el('div', { class: 'hml-topo' }, el('h3', {}, 'Homologação'), el('span', { class: 'hml-pill' }, 'EM TESTE'), el('span', { class: 'hml-qtd' }, String(itensHml.length))),
+        el('p', { class: 'hml-aviso' }, 'Estes apps estão em teste: os números podem mudar e não valem como oficiais.'));
+      const listaH = el('div', { class: 'lista vidro' }, cabecalho());
+      itensHml.forEach(a => listaH.append(linhaDoApp(a, fixos)));
+      bloco.append(listaH);
+      corpo.append(bloco);
+    }
     if (!fixados.length && apps.length > 3 && !q) corpo.append(el('p', { class: 'dica' }, 'Toque na estrela para fixar os apps que você mais usa.'));
   }
 

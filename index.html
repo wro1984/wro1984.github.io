@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HUB">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="tema.js?v=1.6.0"></script>
+<script src="tema.js?v=1.6.1"></script>
 <style>
 :root{
   /* paleta da empresa (a mesma dos apps) */
@@ -144,6 +144,15 @@ a.linha:active{background:var(--linha)}
 .estrela[aria-pressed="true"] svg{fill:var(--estrela)}
 .sem{padding:28px 16px;text-align:center;color:var(--ink2);font-size:14px}
 .dica{font-size:12.5px;color:var(--ink3);text-align:center;margin:-6px 0 0}
+.hml{margin-top:26px;padding:14px;border-radius:28px;border:2px dashed rgba(42,157,143,.65);background:rgba(42,157,143,.09)}
+.hml-topo{display:flex;align-items:center;gap:10px;margin:2px 4px 6px}
+.hml-topo h3{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
+.hml-pill{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:10px;background:#2a9d8f;color:#fff}
+.hml-qtd{margin-left:auto;font-size:12px;min-width:22px;text-align:center;padding:2px 7px;border-radius:10px;background:var(--campo);color:var(--ink)}
+.hml-aviso{margin:0 4px 12px;font-size:13px;line-height:1.45;color:var(--ink2)}
+.hml-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:6px;background:rgba(42,157,143,.18);color:#1f7a6f;border:1px solid rgba(42,157,143,.5);flex:none}
+:root[data-tema=escuro] .hml-tag{color:#7fd1c3}
+a.fix .hml-tag{margin-top:-4px}
 .vazio{border-radius:var(--r);padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .vazio-ic{font-size:34px}
 .vazio span{color:var(--ink2);font-size:14px}
@@ -342,10 +351,10 @@ a.linha:active{background:var(--linha)}
   </div>
 </main>
 
-<script src="perfil.js?v=1.6.0"></script>
-<script src="config.js?v=1.6.0"></script>
-<script src="cripto.js?v=1.6.0"></script>
-<script src="acesso.js?v=1.6.0"></script>
-<script src="app.js?v=1.6.0"></script>
+<script src="perfil.js?v=1.6.1"></script>
+<script src="config.js?v=1.6.1"></script>
+<script src="cripto.js?v=1.6.1"></script>
+<script src="acesso.js?v=1.6.1"></script>
+<script src="app.js?v=1.6.1"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
    Roda também no Node (testes). */
 (function (root) {
   'use strict';
-  const VERSAO = '1.6.0';
+  const VERSAO = '1.6.1';
   const K = 'hub.pedido';
   const VERSAO_MINIMA_CAIXA = [2, 2, 0];
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
