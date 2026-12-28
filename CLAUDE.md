@@ -30,7 +30,7 @@ catálogo, perfis, acessos             (commit automático)                  mat
    - chave da pessoa = PBKDF2-SHA256 (`kdf.iter`, hoje 600 mil) da chave normalizada; `ct` = AES-GCM do JSON
      `{matricula, nome, perfil, apps:[{chave, nome, descricao, icone, imagem, grupo, url}]}`; `imagem` (desde a 1.2) é o
      ícone da tela inicial do app; o HUB só mostra imagem https do **mesmo endereço** (senão, o emoji `icone`);
-     `grupo` (desde a 1.3: `Relatórios` ou `Monitoramento`, definido no MAPI; vazio = aba "Outros") só organiza a tela;
+     `grupo` (desde a 1.3: `Relatórios` ou `Monitoramento`, e `Homologação` desde a 1.6.1, definido no MAPI; vazio = aba "Outros") só organiza a tela;
    - **normalização da chave** (`normCodigo`): tira acento, mantém só `A-Z a-z 0-9`, depois maiúscula. Igual a
      `norm_codigo` do MAPI, senão ninguém entra. Não reduza a força do PBKDF2 sem decisão do TI/Segurança.
 4. **O service worker (`sw.js`) fica na raiz e só pode responder pelos arquivos do HUB** (lista `CORE`). Os pedidos dos
@@ -89,6 +89,9 @@ Abra <http://localhost:8000> e entre com `A0001` / `lago-vento-pedra` (dados de 
 ## Tela dos apps (layout A2 moderno, 1.3)
 
 - Abas por grupo (Todos · Relatórios · Monitoramento · Outros) com a contagem; sem nenhum `grupo` no pacote, sem abas.
+- **Homologação (1.6.1):** o grupo `Homologação` (definido no MAPI) **não vira aba**: aparece num **bloco à parte abaixo da lista**, com borda tracejada verde-água, título, selo
+  **EM TESTE**, a frase "Estes apps estão em teste: os números podem mudar e não valem como oficiais." e a etiqueta **HML** em cada app (também nos Fixados). Só na visão "Todos"
+  (ou sem abas); a contagem de "Todos" é só a produção. Quem só tem apps de homologação vê só o bloco. Uma aba a mais na barra que rola passava despercebida no celular.
 - **Fixados** (estrela) são só uma preferência do aparelho: ficam no `localStorage` `hub.fix` como **códigos curtos** (por matrícula + app),
   nunca como lista legível de apps (regra do repositório: nada da lista de apps em texto aberto). Sair do HUB apaga.
 - **Foto do avatar (1.5):** no menu do avatar a pessoa escolhe uma foto do aparelho; o HUB a reduz a JPEG quadrado 256 px em **base64** e guarda em `localStorage`

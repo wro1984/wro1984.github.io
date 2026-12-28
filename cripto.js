@@ -18,7 +18,7 @@
 (function (root) {
   'use strict';
 
-  const VERSAO = '1.6.0';
+  const VERSAO = '1.6.1';
   const C = (root.crypto && root.crypto.subtle) ? root.crypto : null;
   const enc = new TextEncoder();
   const APP = 'hub', PREFIXO = 'hub:';
